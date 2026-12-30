@@ -1,11 +1,5 @@
 export const settingsFile = "pebble.json";
-export const ruleIds = [
-  "comments",
-  "branch-name",
-  "commit-title",
-  "pr-opener",
-  "ask-before-merge",
-];
+export const ruleIds = ["comments", "branch-name", "commit-title", "pr-opener"];
 export const opener = "In this PR I:";
 
 export function readSettings(source) {

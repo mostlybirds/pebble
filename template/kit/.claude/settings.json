@@ -1,17 +1,17 @@
 {
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash|PowerShell|Edit|Write|MultiEdit|NotebookEdit|mcp__.*(merge|pull_request|push_files|create_or_update_file|delete_file).*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/pebble/hook.mjs"],
-            "onFailure": "block"
-          }
-        ]
-      }
+  "permissions": {
+    "ask": [
+      "Bash(gh pr merge *)",
+      "Bash(gh api *merge*)",
+      "Bash(gh api *Merge*)",
+      "Bash(git push * main)",
+      "Bash(git push *:main)",
+      "PowerShell(gh pr merge *)",
+      "PowerShell(gh api *merge*)",
+      "PowerShell(git push * main)",
+      "PowerShell(git push *:main)",
+      "mcp__*merge*",
+      "Edit(/pebble.json)"
     ]
   }
 }

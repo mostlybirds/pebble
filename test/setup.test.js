@@ -64,7 +64,7 @@ test("makes an app that passes Pebble's own checks", async (t) => {
   const found = checkRules(context).filter(({ rule }) => !rule.isOnGitHub);
   assert.deepEqual(
     found.map(({ status }) => status),
-    ["ok", "ok", "ok", "ok"],
+    ["ok", "ok", "ok", "notNeeded"],
   );
   const command = [join(root, "bin/pebble.js"), "rules"];
   const env = { ...process.env, GITHUB_ACTIONS: "", GITHUB_EVENT_PATH: "" };

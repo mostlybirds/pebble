@@ -13,8 +13,8 @@ __name__, a React and TypeScript app. It goes live on GitHub Pages when a PR mer
 ## Rules
 
 - Branches, commits and PRs: [CONTRIBUTING.md](.github/CONTRIBUTING.md)
-- `main` only changes through a PR. A person decides when to merge
+- `main` only changes through a PR. Ask before you merge one, however you do it
 - Comments in YAML, Python and Terraform are a label of up to five words, or `See <file or https link>`
 - Test what people see and do, not how the code works
 - Never commit passwords, keys or `.env` files
-- A hook and a check enforce most of this. If one stops you, fix the problem. Only a person turns a rule off, in `pebble.json`
+- `pebble / check` checks the names, titles and comments in each PR. If it stops you, fix the problem. Only a person turns a rule off, in `pebble.json`

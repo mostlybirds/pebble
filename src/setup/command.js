@@ -1,8 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
-import { settingsFile } from "../../template/kit/.claude/hooks/pebble/rules.mjs";
 import { findRepo, git } from "../git.js";
 import { callGitHub } from "../github.js";
+import { settingsFile } from "../rules/rules.js";
 import { readApp, readKit } from "./files.js";
 import { openPrompt } from "./prompt.js";
 import { publish, runProgram } from "./publish.js";

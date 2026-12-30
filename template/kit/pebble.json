@@ -3,7 +3,6 @@
     "comments": true,
     "branch-name": true,
     "commit-title": true,
-    "pr-opener": true,
-    "ask-before-merge": true
+    "pr-opener": true
   }
 }

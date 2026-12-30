@@ -1,5 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { runComments } from "../comments/command.js";
+import { findRepo, git } from "../git.js";
+import { escapeForGitHub } from "../github.js";
 import {
   branchProblem,
   openerProblem,
@@ -7,10 +10,7 @@ import {
   settingsFile,
   titleProblem,
   withSwitch,
-} from "../../template/kit/.claude/hooks/pebble/rules.mjs";
-import { runComments } from "../comments/command.js";
-import { findRepo, git } from "../git.js";
-import { escapeForGitHub } from "../github.js";
+} from "./rules.js";
 
 const updaters = ["dependabot[bot]", "renovate[bot]"];
 
