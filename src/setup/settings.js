@@ -125,6 +125,12 @@ export const startDeploy = ({ github, repo }) =>
     body: { ref: "main" },
   });
 
+export const addWebsite = async ({ github, repo }) => {
+  const { html_url } = await call(github, `${repo}/pages`);
+  const body = { homepage: html_url };
+  await call(github, repo, { method: "PATCH", body });
+};
+
 export async function offerSettings(root, repo, { github, prompt }) {
   const state = await readGitHub(github, repo);
   if (state.reason) throw new Error(`${state.reason}.`);

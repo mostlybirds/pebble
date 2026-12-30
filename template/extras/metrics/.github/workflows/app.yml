@@ -1,0 +1,60 @@
+name: App
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 9 * * *"
+  workflow_dispatch:
+    inputs:
+      start-new-history:
+        description: Start new history (erases the saved one)
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  app:
+    # Never rename
+    name: app
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chickadee-app
+          path: dist
+          include-hidden-files: true
+          if-no-files-found: error
+
+  metrics:
+    name: metrics
+    needs: app
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event.repository.has_pages)
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: mostlybirds/chickadee/.github/workflows/publish.yml@d1474e3ba8606853069488ac9ec5fee78dad5b39 # v1.3.0
+    with:
+      sections: build-health
+      with-app: true
+      start-new-history: ${{ inputs.start-new-history || false }}

@@ -2,8 +2,14 @@ import { execFileSync } from "node:child_process";
 import { repoPath } from "../check/github.js";
 import { git } from "../git.js";
 import { freePlan } from "../github.js";
+import { offerExtras } from "./extras.js";
 import { choose } from "./prompt.js";
-import { offerSettings, startDeploy, turnOnPages } from "./settings.js";
+import {
+  addWebsite,
+  offerSettings,
+  startDeploy,
+  turnOnPages,
+} from "./settings.js";
 
 export function runProgram(program, options, root) {
   return execFileSync(program, options, { cwd: root, stdio: "pipe" });
@@ -80,6 +86,18 @@ function push(root, run) {
   );
 }
 
+async function offerWebsite({ github, prompt }, repo) {
+  const { body } = await github(repo);
+  if (!body?.has_pages || body.homepage) return;
+  const question = "\nAdd your site's address to the repo's page on GitHub?";
+  if (!(await prompt.confirm(question))) return;
+  try {
+    await addWebsite({ github, repo: `repos/${body.full_name}` });
+  } catch ({ message }) {
+    prompt.say(`The address wasn't added. ${message}.`);
+  }
+}
+
 async function offerPages(repo, wantsPages, { github, prompt }) {
   const { body, reason } = await github(repo);
   if (reason) throw new Error(`${reason}.`);
@@ -112,18 +130,19 @@ export async function publish(root, name, tools) {
   const { prompt } = tools;
   // So gh finds this repo
   process.chdir(root);
-  let wantsPages;
+  let created = {};
   if (!read(root, "remote", "get-url", "origin")) {
     if (!(await prompt.confirm("\nPut it on GitHub too?"))) return;
-    const created = await createRepo(root, name, tools);
+    created = await createRepo(root, name, tools);
     if (!created) return;
-    wantsPages = created.wantsPages;
   }
   const repo = repoPath(root);
   const branches = await tools.github(`${repo}/branches?per_page=1`);
   if (branches.reason) throw new Error(`${branches.reason}.`);
   if (!branches.body.length) push(root, tools.run);
-  await offerPages(repo, wantsPages, tools);
+  await offerPages(repo, created.wantsPages, tools);
+  await offerWebsite(tools, repo);
   await offerSettings(root, repo, tools);
+  await offerExtras(root, repo, tools);
   prompt.say("\nThat's everything. Change something, open a PR and merge it.");
 }

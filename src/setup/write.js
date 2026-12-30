@@ -40,7 +40,7 @@ function showDiff(path, before, after) {
   }
 }
 
-export async function updateKit(root, files, { say, confirm }) {
+export async function updateFiles(root, files, { say, confirm }) {
   let changes = 0;
   for (const [path, text] of Object.entries(files)) {
     const file = join(root, path);
