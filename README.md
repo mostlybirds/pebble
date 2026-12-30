@@ -4,7 +4,7 @@
 
 A starter kit for people who build features: one command, and your repo is ready to ship. Every nest starts with a pebble.
 
-**It isn't ready to use yet.** The command only says so, and it isn't on npm.
+**It isn't ready to use yet.** It can't set up a repo, and it isn't on npm. One part works today: a [check that keeps comments short](docs/comments.md).
 
 ## Work on Pebble
 
