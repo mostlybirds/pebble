@@ -4,7 +4,10 @@
 
 A starter kit for people who build features: one command, and your repo is ready to ship. Every nest starts with a pebble.
 
-**It isn't ready to use yet.** It can't set up a repo, and it isn't on npm. One part works today: a [check that keeps comments short](docs/comments.md).
+**It isn't ready to use yet.** It can't set up a repo, and it isn't on npm. Two parts work today:
+
+- `npx github:mostlybirds/pebble check` lists what your repo is missing before Claude can work in it safely. It changes nothing. Sign in to the [GitHub CLI](https://cli.github.com) first
+- [A check that keeps comments short](docs/comments.md)
 
 ## Work on Pebble
 

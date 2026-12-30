@@ -1,15 +1,7 @@
-import { execFileSync } from "node:child_process";
 import { lstatSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { findRepo, git } from "../git.js";
 import { checkComments, isCheckedFile } from "./rule.js";
-
-function git(...options) {
-  return execFileSync("git", options, {
-    encoding: "utf8",
-    maxBuffer: 2 ** 28,
-    stdio: ["ignore", "pipe", "ignore"],
-  });
-}
 
 function isFile(root, file) {
   return lstatSync(join(root, file)).isFile();
@@ -52,10 +44,8 @@ function format({ file, line, message }) {
 }
 
 export function runComments() {
-  let root;
-  try {
-    root = git("rev-parse", "--show-toplevel").trim();
-  } catch {
+  const root = findRepo();
+  if (!root) {
     console.error(
       "The comments weren't checked because Git couldn't find a repo here. Install Git if you don't have it, then run this inside a repo.",
     );
