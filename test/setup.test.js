@@ -167,8 +167,8 @@ function fakeGitHub(changes = {}) {
     },
     "repos/robin/nest/private-vulnerability-reporting": { enabled: false },
     "repos/robin/nest/collaborators?per_page=100": [
-      { type: "User", permissions: { push: true } },
-      { type: "User", permissions: { push: true } },
+      { login: "robin", type: "User", permissions: { push: true } },
+      { login: "mostlybirds-bot", type: "User", permissions: { push: true } },
     ],
     ...changes,
   };
@@ -211,11 +211,13 @@ test("puts an app on GitHub and turns on every setting", async (t) => {
   const folder = enterFolder(t);
   const { github, sent, rulesets } = fakeGitHub();
   const calls = [];
-  const answers = ["y", "y", "", "y", "y", "y", ...Array(6).fill("y")];
+  const answers = ["y", "y", "", "oops", "public", ...Array(8).fill("y")];
   const run = fakeRun(folder, calls);
   const { status, output } = await setUp("nest", answers, { github, run });
 
   assert.equal(status, 0, output);
+  assert.match(output, /Type public or private/);
+  assert.match(output, /robin, mostlybirds-bot\. GitHub won't let you/);
   assert.deepEqual(calls, [
     "git add --all",
     "git commit --quiet -m Start with Pebble",
@@ -280,7 +282,7 @@ test("explains it when a plan doesn't include Pages", async (t) => {
   const refuse = async (path, change) =>
     path.endsWith("/pages") ? { reason: freePlan } : github(path, change);
   const run = fakeRun(folder, []);
-  const answers = ["y", "y", "", "n", "y", "y"];
+  const answers = ["y", "y", "", "private", "y", "y"];
   const tools = { github: refuse, run };
   const { status, output } = await setUp("nest", answers, tools);
   assert.equal(status, 0, output);
@@ -291,7 +293,7 @@ test("explains it when a plan doesn't include Pages", async (t) => {
 test("changes nothing on GitHub without a yes", async (t) => {
   enterFolder(t);
   const { github, sent } = fakeGitHub();
-  const answers = ["y", "y", "", "y", "y", "n"];
+  const answers = ["y", "y", "", "public", "y", "n"];
   assert.equal((await setUp("nest", answers, { github })).status, 0);
   assert.deepEqual(sent, []);
 

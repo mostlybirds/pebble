@@ -57,15 +57,17 @@ export function hasChecks(parameters) {
   );
 }
 
+export const listPeople = ({ people }) =>
+  (people.body ?? []).filter(
+    ({ type, permissions }) => type !== "Bot" && permissions?.push,
+  );
+
 export function checkApproval(context) {
   const { github } = context;
   if (!github.protection.isOffered) return notOffered("branch protection");
   if (!github.people.body) return unknown(github.people.reason);
 
-  const people = github.people.body.filter(
-    ({ type, permissions }) => type !== "Bot" && permissions?.push,
-  );
-  if (people.length < 2) {
+  if (listPeople(github).length < 2) {
     return notNeeded(
       "Only one person can change this repo, so nobody else could approve a PR.",
     );

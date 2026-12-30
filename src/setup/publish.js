@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { repoPath } from "../check/github.js";
 import { git } from "../git.js";
 import { freePlan } from "../github.js";
+import { choose } from "./prompt.js";
 import { offerSettings, startDeploy, turnOnPages } from "./settings.js";
 
 export function runProgram(program, options, root) {
@@ -49,8 +50,10 @@ async function createRepo(root, name, { github, prompt, run }) {
   prompt.say(
     "\nAnyone can read a public repo. On GitHub's free plan, a private one can't have a live site, or a rule that protects its main branch.",
   );
-  const isPublic = await prompt.confirm("Make it public?");
-  const kind = isPublic ? "public" : "private";
+  const kind = await choose(prompt, "Public or private?", [
+    "public",
+    "private",
+  ]);
   prompt.say(
     "\nGitHub Pages puts your app online for free. The address is public, even if the repo is private.",
   );
