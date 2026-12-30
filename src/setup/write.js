@@ -9,7 +9,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { settingsFile } from "../../template/kit/.claude/hooks/pebble/rules.mjs";
+import { settingsFile } from "../rules/rules.js";
 
 // Never replaced
 const yours = [settingsFile, ".github/CODEOWNERS"];
