@@ -6,13 +6,18 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { checkRules } from "../src/check/command.js";
 import { readFiles } from "../src/check/files.js";
+import { freePlan } from "../src/github.js";
 import { runSetup } from "../src/setup/command.js";
 import { readApp } from "../src/setup/files.js";
+import { offerSettings } from "../src/setup/settings.js";
 import { makeFolder } from "./helpers/repo.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const sha = "a".repeat(40);
 const values = { name: "nest", owner: "robin", pebble: sha };
+function run(...request) {
+  throw new Error(`Tests can't run ${request.join(" ")}`);
+}
 const signedIn = async (path) =>
   path === "user" ? { body: { login: "robin" } } : { body: { sha } };
 
@@ -38,7 +43,7 @@ async function setUp(folder, answers, { version = "0.0.0", ...changes } = {}) {
     confirm: async (question) => (await ask(question)) === "y",
     close: () => {},
   };
-  const tools = { github: signedIn, prompt, ...changes };
+  const tools = { github: signedIn, run, prompt, ...changes };
   const before = process.cwd();
   const status = await runSetup(folder, version, tools);
   process.chdir(before);
@@ -92,7 +97,7 @@ test("is safe to run again", async (t) => {
   rmSync(at(".claude/settings.json"));
 
   const kept = await setUp("nest", []);
-  assert.equal(kept.questions.length, 2);
+  assert.equal(kept.questions.length, 3);
   assert.match(kept.output, /^-Mine$/m);
   assert.match(kept.output, /Nothing changed/);
   assert.match(readFileSync(at("CLAUDE.md"), "utf8"), /Mine/);
@@ -136,4 +141,168 @@ test("keeps the template's actions in step with Pebble's", () => {
   const ours = new Set(pins(".github/workflows/ci.yml"));
   const theirs = new Set(pins("template/app/.github/workflows/app.yml"));
   assert.deepEqual(theirs, ours);
+});
+
+// A made-up GitHub
+function fakeGitHub(changes = {}) {
+  const sent = [];
+  const rulesets = [];
+  const answers = {
+    user: { login: "robin" },
+    "repos/robin/nest": {
+      full_name: "robin/nest",
+      private: false,
+      has_pages: false,
+      default_branch: "main",
+      security_and_analysis: {
+        secret_scanning_push_protection: { status: "disabled" },
+      },
+    },
+    "repos/robin/nest/branches?per_page=1": [],
+    "repos/robin/nest/rules/branches/main?per_page=100": [],
+    "repos/robin/nest/actions/permissions": {
+      enabled: true,
+      allowed_actions: "all",
+      sha_pinning_required: false,
+    },
+    "repos/robin/nest/private-vulnerability-reporting": { enabled: false },
+    "repos/robin/nest/collaborators?per_page=100": [
+      { type: "User", permissions: { push: true } },
+      { type: "User", permissions: { push: true } },
+    ],
+    ...changes,
+  };
+  async function github(path, { method = "GET", body } = {}) {
+    if (method !== "GET") {
+      sent.push({ path, method, body });
+      if (/rulesets/.test(path)) rulesets[0] = { id: 7, ...body };
+      return { body: {} };
+    }
+    if (path.endsWith("/rulesets?per_page=100&includes_parents=false"))
+      return { body: rulesets };
+    if (path.endsWith("/rulesets/7")) return { body: rulesets[0] };
+    if (path.endsWith("/protection")) {
+      return { message: "Branch not protected", reason: "x" };
+    }
+    if (path.includes("/commits/")) return { body: { sha } };
+    const answer = answers[path];
+    return answer
+      ? { body: answer }
+      : { message: "", reason: `Nothing at ${path}` };
+  }
+  return { github, sent, rulesets };
+}
+
+function fakeRun(folder, calls) {
+  return (program, options, root) => {
+    calls.push([program, ...options].join(" "));
+    if (program === "gh") {
+      const url = "https://github.com/robin/nest.git";
+      const remote = ["-C", join(folder, "nest"), "remote", "add"];
+      execFileSync("git", [...remote, "origin", url]);
+    } else if (options[0] !== "push") {
+      const who = ["-c", "user.name=Robin", "-c", "user.email=r@example.com"];
+      execFileSync("git", [...who, ...options], { cwd: root });
+    }
+  };
+}
+
+test("puts an app on GitHub and turns on every setting", async (t) => {
+  const folder = enterFolder(t);
+  const { github, sent, rulesets } = fakeGitHub();
+  const calls = [];
+  const answers = ["y", "y", "", "y", "y", "y", ...Array(6).fill("y")];
+  const run = fakeRun(folder, calls);
+  const { status, output } = await setUp("nest", answers, { github, run });
+
+  assert.equal(status, 0, output);
+  assert.deepEqual(calls, [
+    "git add --all",
+    "git commit --quiet -m Start with Pebble",
+    "gh repo create robin/nest --public --source=.",
+    "git push --quiet --set-upstream origin main",
+  ]);
+  assert.deepEqual(
+    sent.map(({ method, path }) => `${method} ${path}`),
+    [
+      "POST repos/robin/nest/pages",
+      "POST repos/robin/nest/actions/workflows/app.yml/dispatches",
+      "POST repos/robin/nest/rulesets",
+      "PUT repos/robin/nest/rulesets/7",
+      "PUT repos/robin/nest/rulesets/7",
+      "PUT repos/robin/nest/actions/permissions",
+      "PATCH repos/robin/nest",
+      "PUT repos/robin/nest/private-vulnerability-reporting",
+    ],
+  );
+  const [{ rules, bypass_actors, enforcement }] = rulesets;
+  assert.equal(enforcement, "active");
+  assert.deepEqual(bypass_actors, []);
+  const byType = Object.fromEntries(rules.map((r) => [r.type, r.parameters]));
+  assert.equal(byType.pull_request.required_approving_review_count, 1);
+  assert.deepEqual(
+    byType.required_status_checks.required_status_checks.map((c) => c.context),
+    ["pebble / check", "app"],
+  );
+});
+
+test("never loosens rules that are already there", async () => {
+  const { github, rulesets } = fakeGitHub();
+  const parameters = {
+    required_approving_review_count: 2,
+    require_code_owner_review: true,
+  };
+  const required_status_checks = [{ context: "e2e" }];
+  rulesets[0] = {
+    id: 7,
+    name: "Pebble",
+    rules: [
+      { type: "pull_request", parameters },
+      {
+        type: "required_status_checks",
+        parameters: { required_status_checks },
+      },
+    ],
+  };
+  const prompt = { say: () => {}, confirm: async () => true };
+  await offerSettings(root, "repos/robin/nest", { github, prompt });
+  const [reviews, checks] = rulesets[0].rules
+    .sort((a, b) => (a.type < b.type ? -1 : 1))
+    .map((rule) => rule.parameters);
+  assert.equal(reviews.required_approving_review_count, 2);
+  assert.equal(reviews.require_code_owner_review, true);
+  assert.equal(checks.required_status_checks[0].context, "e2e");
+});
+
+test("explains it when a plan doesn't include Pages", async (t) => {
+  const folder = enterFolder(t);
+  const { github } = fakeGitHub();
+  const refuse = async (path, change) =>
+    path.endsWith("/pages") ? { reason: freePlan } : github(path, change);
+  const run = fakeRun(folder, []);
+  const answers = ["y", "y", "", "n", "y", "y"];
+  const tools = { github: refuse, run };
+  const { status, output } = await setUp("nest", answers, tools);
+  assert.equal(status, 0, output);
+  assert.match(output, /Pages didn't turn on\. GitHub's free plan/);
+  assert.doesNotMatch(output, /Settings > Pages/);
+});
+
+test("changes nothing on GitHub without a yes", async (t) => {
+  enterFolder(t);
+  const { github, sent } = fakeGitHub();
+  const answers = ["y", "y", "", "y", "y", "n"];
+  assert.equal((await setUp("nest", answers, { github })).status, 0);
+  assert.deepEqual(sent, []);
+
+  execFileSync(
+    "git",
+    ["remote", "add", "origin", "https://github.com/robin/nest"],
+    { cwd: "nest" },
+  );
+  const run = () => {};
+  const { status, output } = await setUp("nest", [], { github, run });
+  assert.equal(status, 0, output);
+  assert.match(output, /only changes through a PR/);
+  assert.deepEqual(sent, []);
 });

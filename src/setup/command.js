@@ -5,6 +5,7 @@ import { findRepo, git } from "../git.js";
 import { callGitHub } from "../github.js";
 import { readApp, readKit } from "./files.js";
 import { openPrompt } from "./prompt.js";
+import { publish, runProgram } from "./publish.js";
 import { updateKit, writeAll } from "./write.js";
 
 const usableName = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -47,6 +48,7 @@ async function updateRepo(root, tools) {
       ? `Files changed: ${changes}. Look them over, then open a PR.`
       : "Nothing changed.",
   );
+  await publish(root, values.name, tools);
 }
 
 async function createApp(folder, tools) {
@@ -85,6 +87,7 @@ async function createApp(folder, tools) {
   writeAll(root, files);
   prompt.say(`\nYour app is in ${root}. To see it, run these there:\n`);
   prompt.say("  npm ci\n  npm run dev");
+  await publish(root, name, tools);
 }
 
 export async function runSetup(folder, version, changes) {
@@ -92,6 +95,7 @@ export async function runSetup(folder, version, changes) {
   const tools = {
     version,
     github,
+    run: runProgram,
     prompt: changes?.prompt ?? openPrompt(),
     ...changes,
   };
