@@ -4,9 +4,23 @@
 
 A starter kit for people who build features: one command, and your repo is ready to ship. Every nest starts with a pebble.
 
-**It isn't ready to use yet.** It can't set up a repo, and it isn't on npm. Two parts work today:
+**It isn't on npm yet.** Until then, sign in to the [GitHub CLI](https://cli.github.com) and run it from here:
 
-- `npx github:mostlybirds/pebble check` lists what your repo is missing before Claude can work in it safely. It changes nothing. Sign in to the [GitHub CLI](https://cli.github.com) first
+```sh
+npx github:mostlybirds/pebble my-app
+```
+
+It asks before every change. You can say yes to:
+
+- A React and TypeScript app with linting, tests and rules for Claude
+- A GitHub repo that puts the app online each time a PR merges
+- GitHub settings that protect the main branch
+
+Run it again in the app to finish a step you skipped, or to update the files Pebble copied.
+
+It can also check a repo you already have, without changing anything:
+
+- `npx github:mostlybirds/pebble check` lists what the repo is missing before Claude can work in it safely
 - [A check that keeps comments short](docs/comments.md)
 
 ## Work on Pebble
@@ -15,7 +29,7 @@ Install [Node.js](https://nodejs.org/) 24 or newer. Then:
 
 ```sh
 npm ci --ignore-scripts
-node bin/pebble.js
+node bin/pebble.js --help
 ```
 
 Run the checks before you push:

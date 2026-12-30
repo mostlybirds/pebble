@@ -1,7 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
-    directory: /
+    directories: [/, /template/app/.github/workflows]
     schedule:
       interval: monthly
     cooldown:
@@ -17,4 +17,13 @@ updates:
       default-days: 7
     groups:
       linters:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /template/app
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      packages:
         patterns: ["*"]

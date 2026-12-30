@@ -1,13 +1,15 @@
 import { findRepo } from "../git.js";
+import { callGitHub } from "../github.js";
 import { readFiles } from "./files.js";
-import { askGitHub, readGitHub, repoPath } from "./github.js";
+import { readGitHub, repoPath } from "./github.js";
 import { writeReport } from "./report.js";
 import { rules } from "./rules.js";
 import { unknown } from "./status.js";
 
-export function checkRules(context, exceptions = []) {
+export function checkRules(context, exceptions = [], ids = undefined) {
   const { reason } = context.github;
-  return rules.map((rule) => {
+  const wanted = rules.filter(({ id }) => !ids || ids.includes(id));
+  return wanted.map((rule) => {
     if (exceptions.includes(rule.id)) return { rule, status: "excepted" };
     if (rule.isOnGitHub && reason) return { rule, ...unknown(reason) };
     return { rule, ...rule.check(context) };
@@ -32,7 +34,7 @@ export async function runCheck(exceptions) {
   }
 
   const github = await readGitHub(
-    (path) => askGitHub(root, path),
+    (path) => callGitHub(root, path),
     repoPath(root),
   );
   const files = readFiles(root);

@@ -1,4 +1,4 @@
-import { noAccess } from "./github.js";
+import { noAccess } from "../github.js";
 import { missing, notNeeded, notOffered, ok, unknown } from "./status.js";
 
 // Who can skip a ruleset
