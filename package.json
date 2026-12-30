@@ -1,0 +1,30 @@
+{
+  "name": "@mostlybirds/pebble",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A starter kit for people who build features: one command, and your repo is ready to ship",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mostlybirds/pebble.git"
+  },
+  "type": "module",
+  "bin": {
+    "pebble": "bin/pebble.js"
+  },
+  "files": [
+    "bin"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test",
+    "lint": "biome ci --error-on-warnings && rumdl check",
+    "fix": "biome check --write && rumdl fmt"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "rumdl": "0.4.3"
+  }
+}

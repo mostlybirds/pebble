@@ -1,0 +1,4 @@
+[global]
+cache = false
+exclude = ["node_modules"]
+disable = ["MD013"]
