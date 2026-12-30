@@ -1,6 +1,7 @@
 import { lstatSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { findRepo, git } from "../git.js";
+import { escapeForGitHub } from "../github.js";
 import { checkComments, isCheckedFile } from "./rule.js";
 
 function isFile(root, file) {
@@ -25,13 +26,6 @@ function withFolders(files) {
     }
   }
   return paths;
-}
-
-function escapeForGitHub(text) {
-  return text
-    .replaceAll("%", "%25")
-    .replaceAll("\r", "%0D")
-    .replaceAll("\n", "%0A");
 }
 
 function format({ file, line, message }) {

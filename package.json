@@ -14,7 +14,8 @@
   },
   "files": [
     "bin",
-    "src"
+    "src",
+    "template"
   ],
   "engines": {
     "node": ">=24"

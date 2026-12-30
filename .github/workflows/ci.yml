@@ -2,6 +2,7 @@ name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
 
@@ -70,11 +71,17 @@ jobs:
       contents: read
     uses: ./.github/workflows/comments.yml # zizmor: ignore[self-repository]
 
+  rules:
+    name: rules
+    permissions:
+      contents: read
+    uses: ./.github/workflows/check.yml # zizmor: ignore[self-repository]
+
   check:
     # Never rename
     name: pebble / check
     if: ${{ always() }}
-    needs: [command, code-and-docs, workflows, comments]
+    needs: [command, code-and-docs, workflows, comments, rules]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
