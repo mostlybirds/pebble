@@ -1,4 +1,8 @@
 [global]
 cache = false
-exclude = ["node_modules"]
+exclude = [
+  "node_modules",
+  "template/app/README.md",
+  "template/kit/.github/PULL_REQUEST_TEMPLATE.md",
+]
 disable = ["MD013"]
