@@ -13,7 +13,8 @@
     "pebble": "bin/pebble.js"
   },
   "files": [
-    "bin"
+    "bin",
+    "src"
   ],
   "engines": {
     "node": ">=24"
