@@ -1,11 +1,10 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { checkComments } from "../src/comments/rule.js";
+import { makeFolder, makeRepo } from "./helpers/repo.js";
 
 const command = fileURLToPath(new URL("../bin/pebble.js", import.meta.url));
 
@@ -166,17 +165,6 @@ test("says how to fix each problem", () => {
   assert.match(message("a.py", "# TODO birds\n"), /to an issue/);
 });
 
-function makeRepo(t, files) {
-  const folder = mkdtempSync(join(tmpdir(), "pebble-"));
-  t.after(() => rmSync(folder, { recursive: true, force: true }));
-  execFileSync("git", ["init", "--quiet", folder]);
-  for (const [file, source] of Object.entries(files)) {
-    mkdirSync(dirname(join(folder, file)), { recursive: true });
-    writeFileSync(join(folder, file), source);
-  }
-  return folder;
-}
-
 function run(folder, variables = {}) {
   const env = { ...process.env, GITHUB_ACTIONS: "", ...variables };
   const options = { cwd: folder, encoding: "utf8", env };
@@ -197,8 +185,13 @@ test("passes a repo that follows the rule", (t) => {
 
 test("counts a symlink as a file", (t) => {
   const folder = makeRepo(t, { "a.py": "# See b.md\n" });
-  const options = { cwd: folder, input: "a.md", encoding: "utf8" };
-  const hash = execFileSync("git", ["hash-object", "-w", "--stdin"], options);
+  const options = { cwd: folder };
+  const store = ["hash-object", "-w", "--stdin"];
+  const hash = execFileSync("git", store, {
+    ...options,
+    input: "a.md",
+    encoding: "utf8",
+  });
   const entry = `120000,${hash.trim()},b.md`;
   execFileSync("git", ["update-index", "--add", "--cacheinfo", entry], options);
   execFileSync("git", ["checkout-index", "b.md"], options);
@@ -221,9 +214,7 @@ test("lists the file and line of each problem", (t) => {
 });
 
 test("fails outside a repo", (t) => {
-  const folder = mkdtempSync(join(tmpdir(), "pebble-"));
-  t.after(() => rmSync(folder, { recursive: true, force: true }));
-  const { status, stderr } = run(folder);
+  const { status, stderr } = run(makeFolder(t));
   assert.equal(status, 1);
   assert.match(stderr, /weren't checked/);
 });
