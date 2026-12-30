@@ -64,10 +64,17 @@ jobs:
         with:
           advanced-security: false
 
+  comments:
+    name: comments
+    permissions:
+      contents: read
+    uses: ./.github/workflows/comments.yml # zizmor: ignore[self-repository]
+
   check:
-    name: pebble / check # Never rename, PRs need it
+    # Never rename
+    name: pebble / check
     if: ${{ always() }}
-    needs: [command, code-and-docs, workflows]
+    needs: [command, code-and-docs, workflows, comments]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
