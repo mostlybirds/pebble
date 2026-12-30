@@ -5,7 +5,7 @@ Comments go stale, and nothing tests them. So in Terraform, Python and YAML file
 - a label of up to five words: `# Sign-in form`
 - a pointer to a file in the repo or an https link: `# See docs/why.md`
 
-Checkov skips with a reason, zizmor ignores and the version after a pinned action are fine too.
+These are fine too: a Checkov skip with a reason, a zizmor ignore comment, and the version after a pinned action.
 
 ## Turn it on
 
