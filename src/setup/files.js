@@ -27,6 +27,8 @@ function readFolder(folder, values) {
 // Rerunning only updates these
 export const readKit = (values) => readFolder("kit", values);
 
+export const readExtra = (name) => readFolder(`extras/${name}`, {});
+
 export const readApp = (values) => ({
   ...readFolder("app", values),
   ...readKit(values),

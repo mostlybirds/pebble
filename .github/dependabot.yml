@@ -1,7 +1,11 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
-    directories: [/, /template/app/.github/workflows]
+    directories:
+      - /
+      - /template/app/.github/workflows
+      - /template/extras/metrics/.github/workflows
+      - /template/extras/review/.github/workflows
     schedule:
       interval: monthly
     cooldown:

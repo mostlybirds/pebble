@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { checkRules } from "../check/command.js";
 import { readGitHub } from "../check/github.js";
+import { listPeople } from "../check/settings.js";
 import { freePlan } from "../github.js";
 
 const rulesetName = "Pebble";
@@ -124,6 +125,12 @@ export const startDeploy = ({ github, repo }) =>
     body: { ref: "main" },
   });
 
+export const addWebsite = async ({ github, repo }) => {
+  const { html_url } = await call(github, `${repo}/pages`);
+  const body = { homepage: html_url };
+  await call(github, repo, { method: "PATCH", body });
+};
+
 export async function offerSettings(root, repo, { github, prompt }) {
   const state = await readGitHub(github, repo);
   if (state.reason) throw new Error(`${state.reason}.`);
@@ -139,6 +146,12 @@ export async function offerSettings(root, repo, { github, prompt }) {
     }
     if (status !== "missing") continue;
     prompt.say(`\n${rule.name}\n${detail ? `${detail} ` : ""}${rule.why}`);
+    if (rule.id === "approval") {
+      const names = listPeople(state).map(({ login }) => login);
+      prompt.say(
+        `These accounts can change this repo: ${names.join(", ")}. GitHub won't let you approve your own PRs, so yours would wait for one of the others.`,
+      );
+    }
     if (!(await prompt.confirm("Turn this on?"))) continue;
     try {
       await turnOn[rule.id](target);

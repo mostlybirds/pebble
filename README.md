@@ -15,6 +15,8 @@ It asks before every change. You can say yes to:
 - A React and TypeScript app with linting, tests and rules for Claude
 - A GitHub repo that puts the app online each time a PR merges
 - GitHub settings that protect the main branch
+- A page at `/metrics` that charts your checks, from [Chickadee](https://github.com/mostlybirds/chickadee)
+- Claude review on each PR, which needs your own paid API key
 
 Run it again in the app to finish a step you skipped, or to update the files Pebble copied.
 

@@ -3,10 +3,11 @@ import { basename, join, resolve } from "node:path";
 import { findRepo, git } from "../git.js";
 import { callGitHub } from "../github.js";
 import { settingsFile } from "../rules/rules.js";
+import { readReview } from "./extras.js";
 import { readApp, readKit } from "./files.js";
 import { openPrompt } from "./prompt.js";
 import { publish, runProgram } from "./publish.js";
-import { updateKit, writeAll } from "./write.js";
+import { updateFiles, writeAll } from "./write.js";
 
 const usableName = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -42,7 +43,11 @@ function readName(root) {
 async function updateRepo(root, tools) {
   const { prompt } = tools;
   const values = await readValues(readName(root), tools);
-  const changes = await updateKit(root, readKit(values), prompt);
+  const changes = await updateFiles(
+    root,
+    { ...readKit(values), ...readReview(root) },
+    prompt,
+  );
   prompt.say(
     changes
       ? `Files changed: ${changes}. Look them over, then open a PR.`
@@ -90,12 +95,21 @@ async function createApp(folder, tools) {
   await publish(root, name, tools);
 }
 
+async function isOnline(url) {
+  try {
+    return (await fetch(url)).status !== 404;
+  } catch {
+    return true;
+  }
+}
+
 export async function runSetup(folder, version, changes) {
   const github = (path, change) => callGitHub(".", path, change);
   const tools = {
     version,
     github,
     run: runProgram,
+    isOnline,
     prompt: changes?.prompt ?? openPrompt(),
     ...changes,
   };

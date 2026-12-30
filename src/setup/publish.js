@@ -2,7 +2,14 @@ import { execFileSync } from "node:child_process";
 import { repoPath } from "../check/github.js";
 import { git } from "../git.js";
 import { freePlan } from "../github.js";
-import { offerSettings, startDeploy, turnOnPages } from "./settings.js";
+import { offerExtras } from "./extras.js";
+import { choose } from "./prompt.js";
+import {
+  addWebsite,
+  offerSettings,
+  startDeploy,
+  turnOnPages,
+} from "./settings.js";
 
 export function runProgram(program, options, root) {
   return execFileSync(program, options, { cwd: root, stdio: "pipe" });
@@ -49,8 +56,10 @@ async function createRepo(root, name, { github, prompt, run }) {
   prompt.say(
     "\nAnyone can read a public repo. On GitHub's free plan, a private one can't have a live site, or a rule that protects its main branch.",
   );
-  const isPublic = await prompt.confirm("Make it public?");
-  const kind = isPublic ? "public" : "private";
+  const kind = await choose(prompt, "Public or private?", [
+    "public",
+    "private",
+  ]);
   prompt.say(
     "\nGitHub Pages puts your app online for free. The address is public, even if the repo is private.",
   );
@@ -75,6 +84,18 @@ function push(root, run) {
     root,
     "The repo is there, but the files aren't in it yet. If GitHub refused the workflows, run gh auth refresh --scopes workflow. Then run this again.",
   );
+}
+
+async function offerWebsite({ github, prompt }, repo) {
+  const { body } = await github(repo);
+  if (!body?.has_pages || body.homepage) return;
+  const question = "\nAdd your site's address to the repo's page on GitHub?";
+  if (!(await prompt.confirm(question))) return;
+  try {
+    await addWebsite({ github, repo: `repos/${body.full_name}` });
+  } catch ({ message }) {
+    prompt.say(`The address wasn't added. ${message}.`);
+  }
 }
 
 async function offerPages(repo, wantsPages, { github, prompt }) {
@@ -109,18 +130,19 @@ export async function publish(root, name, tools) {
   const { prompt } = tools;
   // So gh finds this repo
   process.chdir(root);
-  let wantsPages;
+  let created = {};
   if (!read(root, "remote", "get-url", "origin")) {
     if (!(await prompt.confirm("\nPut it on GitHub too?"))) return;
-    const created = await createRepo(root, name, tools);
+    created = await createRepo(root, name, tools);
     if (!created) return;
-    wantsPages = created.wantsPages;
   }
   const repo = repoPath(root);
   const branches = await tools.github(`${repo}/branches?per_page=1`);
   if (branches.reason) throw new Error(`${branches.reason}.`);
   if (!branches.body.length) push(root, tools.run);
-  await offerPages(repo, wantsPages, tools);
+  await offerPages(repo, created.wantsPages, tools);
+  await offerWebsite(tools, repo);
   await offerSettings(root, repo, tools);
+  await offerExtras(root, repo, tools);
   prompt.say("\nThat's everything. Change something, open a PR and merge it.");
 }
