@@ -11,7 +11,7 @@ export function makeFolder(t) {
 
 export function makeRepo(t, files) {
   const folder = makeFolder(t);
-  execFileSync("git", ["init", "--quiet", folder]);
+  execFileSync("git", ["init", "--quiet", "--template=", folder]);
   for (const [file, source] of Object.entries(files)) {
     mkdirSync(dirname(join(folder, file)), { recursive: true });
     writeFileSync(join(folder, file), source);

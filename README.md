@@ -24,6 +24,7 @@ It can also check a repo you already have, without changing anything:
 
 - `npx github:mostlybirds/pebble check` lists what the repo is missing before Claude can work in it safely
 - [A check that keeps comments short](docs/comments.md)
+- [One set of rules for every repo you own](docs/org.md)
 
 ## Work on Pebble
 

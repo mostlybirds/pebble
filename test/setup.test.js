@@ -182,6 +182,7 @@ function fakeGitHub(repo = {}) {
       { login: "robin", type: "User", permissions: { push: true } },
       { login: "mostlybirds-bot", type: "User", permissions: { push: true } },
     ],
+    "repos/robin/nest/releases?per_page=100": [],
   };
   async function github(path, { method = "GET", body } = {}) {
     if (method !== "GET") {

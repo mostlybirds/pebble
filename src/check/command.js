@@ -7,17 +7,19 @@ import { rules } from "./rules.js";
 import { unknown } from "./status.js";
 
 export function checkRules(context, exceptions = [], ids = undefined) {
-  const { reason } = context.github;
-  const wanted = rules.filter(({ id }) => !ids || ids.includes(id));
+  const wanted = rules.filter(({ id, isOptional }) =>
+    ids ? ids.includes(id) : !isOptional,
+  );
   return wanted.map((rule) => {
     if (exceptions.includes(rule.id)) return { rule, status: "excepted" };
-    if (rule.isOnGitHub && reason) return { rule, ...unknown(reason) };
+    const reason = (rule.isOnGitHub ? context.github : context.files).reason;
+    if (reason) return { rule, ...unknown(reason) };
     return { rule, ...rule.check(context) };
   });
 }
 
 export async function runCheck(exceptions) {
-  const ids = rules.map(({ id }) => id);
+  const ids = rules.filter((rule) => !rule.isOptional).map(({ id }) => id);
   const stranger = exceptions.find((id) => !ids.includes(id));
   if (stranger !== undefined) {
     console.error(
