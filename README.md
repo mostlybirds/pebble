@@ -42,3 +42,7 @@ npm run lint
 ```
 
 PRs need the check called `pebble / check`. Its name never changes, because GitHub would leave every open PR waiting for the old one.
+
+## Built with AI
+
+I build this with Claude Code as a coding assistant. I make the design decisions, review the changes, and own the result.
