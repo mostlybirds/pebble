@@ -46,7 +46,7 @@ jobs:
       token: ${{ secrets.ORG_READ_TOKEN }}
 ```
 
-The log hides private repos' names. The token can't see who else can bypass a rule, so run `pebble org` as an admin now and then.
+The log hides private repos' names. If the token can't see who else can bypass a rule, the report says so.
 
 ## Fix the settings
 
