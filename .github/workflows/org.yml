@@ -1,0 +1,45 @@
+name: Organization
+
+on:
+  workflow_call:
+    secrets:
+      token:
+        description: A read-only token that can see every repo in the organization
+        required: true
+
+permissions: {}
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Get your repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: repo
+          persist-credentials: false
+      - name: Get Pebble
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: pebble
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check every repo
+        working-directory: repo
+        env:
+          GH_TOKEN: ${{ secrets.token }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::The token is missing. See https://github.com/mostlybirds/pebble/blob/main/docs/org.md"
+            exit 1
+          fi
+          node ../pebble/bin/pebble.js org

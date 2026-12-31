@@ -37,6 +37,30 @@ async function readProtection(ask, branch) {
   };
 }
 
+// Rulesets for release tags
+async function readTags(ask) {
+  const releases = await ask("releases?per_page=100");
+  if (!releases.body) return { reason: releases.reason };
+  const names = releases.body
+    .filter(({ draft, immutable }) => !draft && !immutable)
+    .map(({ tag_name }) => tag_name);
+  if (!names.length) return { names };
+
+  const list = await ask("rulesets?per_page=100");
+  if (!list.body) return { names, reason: list.reason };
+  const active = list.body.filter(
+    ({ target, enforcement }) => target === "tag" && enforcement === "active",
+  );
+  const rulesets = await Promise.all(
+    active.map(({ id }) => ask(`rulesets/${id}`)),
+  );
+  return {
+    names,
+    rulesets: rulesets.flatMap(({ body }) => body ?? []),
+    reason: rulesets.find(({ reason }) => reason)?.reason,
+  };
+}
+
 export async function readGitHub(askAt, path) {
   const repo = await askAt(path);
   if (!repo.body) return { reason: repo.reason };
@@ -46,22 +70,30 @@ export async function readGitHub(askAt, path) {
     private: isPrivate,
     default_branch: branch,
     security_and_analysis: security,
+    has_issues: hasIssues,
+    license,
+    pull_request_creation_policy: whoOpensPrs,
   } = repo.body;
   const ask = (path) => askAt(`repos/${name}/${path}`);
-  const [protection, actions, reports, people] = await Promise.all([
+  const [protection, actions, reports, people, tags] = await Promise.all([
     readProtection(ask, branch),
     ask("actions/permissions"),
     ask("private-vulnerability-reporting"),
     ask("collaborators?per_page=100"),
+    readTags(ask),
   ]);
   return {
     name,
     branch,
     isPrivate,
     security,
+    hasIssues,
+    license,
+    whoOpensPrs,
     protection,
     actions,
     reports,
     people,
+    tags,
   };
 }

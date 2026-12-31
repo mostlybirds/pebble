@@ -2,6 +2,19 @@ function section(title, lines) {
   return lines.length ? `## ${title}\n\n${lines.join("\n")}\n` : "";
 }
 
+export function writeMissing({ rule, detail, fix = rule.fix }) {
+  return [
+    `- [ ] **${rule.name}** (${rule.id})`,
+    ...(detail ? [`  - Found: ${detail}`] : []),
+    `  - Why: ${rule.why}`,
+    `  - Fix: ${fix}`,
+  ].join("\n");
+}
+
+export function writeUnknown({ rule, detail }) {
+  return `- [ ] **${rule.name}**: ${detail}.`;
+}
+
 export function writeReport(name, branch, results) {
   const withStatus = (status) =>
     results.filter((result) => result.status === status);
@@ -25,21 +38,8 @@ export function writeReport(name, branch, results) {
   }
 
   const sections = [
-    section(
-      `Missing: ${missing.length}`,
-      missing.map(({ rule, detail, fix = rule.fix }) =>
-        [
-          `- [ ] **${rule.name}** (${rule.id})`,
-          ...(detail ? [`  - Found: ${detail}`] : []),
-          `  - Why: ${rule.why}`,
-          `  - Fix: ${fix}`,
-        ].join("\n"),
-      ),
-    ),
-    section(
-      `Couldn't check: ${unknown.length}`,
-      unknown.map(({ rule, detail }) => `- [ ] **${rule.name}**: ${detail}.`),
-    ),
+    section(`Missing: ${missing.length}`, missing.map(writeMissing)),
+    section(`Couldn't check: ${unknown.length}`, unknown.map(writeUnknown)),
     section(
       "In place",
       withStatus("ok").map(

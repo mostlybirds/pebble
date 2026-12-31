@@ -5,12 +5,18 @@ import {
   checkSettings,
   settingsFile,
 } from "./claude.js";
+import { checkOwners } from "./owners.js";
 import {
   checkApproval,
   checkBranch,
+  checkIssues,
+  checkLicense,
+  checkOwnerApproval,
   checkPinning,
   checkPushProtection,
   checkReports,
+  checkTags,
+  checkWhoOpensPrs,
   hasChecks,
 } from "./settings.js";
 
@@ -103,5 +109,59 @@ export const rules = [
     why: "Otherwise the only place to tell you is a public issue.",
     fix: "In Settings > Advanced Security, turn on private vulnerability reporting.",
     check: checkReports,
+  },
+
+  {
+    id: "version-tags",
+    isOnGitHub: true,
+    name: "Nobody can move or delete a release's tag",
+    why: "People who use a release would get different code under the same version.",
+    fix: "In Settings > Rules > Rulesets, add a tag ruleset for v* that restricts updates and deletions. If a workflow publishes your releases, put its deploy key or app on the bypass list, and nobody else.",
+    check: checkTags,
+  },
+  // Only when an organization asks
+  {
+    id: "issues",
+    isOptional: true,
+    isOnGitHub: true,
+    name: "People can open issues",
+    why: "It's where people ask for things and report what's broken.",
+    fix: "In Settings > General, turn on Issues.",
+    check: checkIssues,
+  },
+  {
+    id: "license",
+    isOptional: true,
+    isOnGitHub: true,
+    name: "The repo has a license",
+    why: "Without one, nobody else is allowed to use the code.",
+    fix: "Commit a LICENSE file. GitHub helps you pick one when you add a file with that name.",
+    check: checkLicense,
+  },
+  {
+    id: "code-owners",
+    isOptional: true,
+    name: "Every file has an owner",
+    why: "GitHub asks the owner to review each PR.",
+    fix: "Commit .github/CODEOWNERS with a line like * @your-name.",
+    check: checkOwners,
+  },
+  {
+    id: "owner-approval",
+    isOptional: true,
+    isOnGitHub: true,
+    name: "An owner approves each PR, even in a repo one person works on",
+    why: "A bot or Claude can open a PR, but a person has to say yes to what it ends up with.",
+    fix: "In a branch ruleset for the default branch, require 1 approval and a review from code owners, and dismiss stale approvals. Let admins bypass it for pull requests only, or nobody.",
+    check: checkOwnerApproval,
+  },
+  {
+    id: "collaborator-prs",
+    isOptional: true,
+    isOnGitHub: true,
+    name: "Only collaborators can open PRs",
+    why: "Everyone else asks for a change in an issue first.",
+    fix: "In Settings > General, under Pull requests, limit who can create them to collaborators.",
+    check: checkWhoOpensPrs,
   },
 ];

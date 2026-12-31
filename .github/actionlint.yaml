@@ -1,5 +1,5 @@
 # See https://github.com/rhysd/actionlint/issues/647
 paths:
-  .github/workflows/{check,comments}.yml:
+  .github/workflows/{check,comments,org}.yml:
     ignore:
       - 'property "workflow_(repository|sha)" is not defined in object type'

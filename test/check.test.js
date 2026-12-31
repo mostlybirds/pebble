@@ -74,6 +74,7 @@ const goodGitHub = {
   },
   "private-vulnerability-reporting": { body: { enabled: true } },
   "collaborators?per_page=100": { body: [person] },
+  "releases?per_page=100": { body: [] },
 };
 
 function readFake(changes = {}) {
@@ -129,6 +130,7 @@ test("passes a repo with everything in place", async () => {
     "pinned-actions": "ok",
     "push-protection": "ok",
     "vulnerability-reports": "ok",
+    "version-tags": "notNeeded",
   });
 });
 
@@ -449,6 +451,74 @@ const githubCases = {
   ],
 };
 
+const tagRules = (include, types = ["update", "deletion"], more = {}) => ({
+  "releases?per_page=100": {
+    body: [
+      { tag_name: "v1.2.0", draft: false },
+      { tag_name: "soon", draft: true },
+    ],
+  },
+  "rulesets?per_page=100": {
+    body: [
+      { id: 1, target: "branch", enforcement: "active" },
+      { id: 2, target: "tag", enforcement: "active" },
+      { id: 3, target: "tag", enforcement: "disabled" },
+    ],
+  },
+  "rulesets/2": {
+    body: {
+      current_user_can_bypass: "never",
+      bypass_actors: [],
+      conditions: { ref_name: { include, exclude: [] } },
+      rules: types.map((type) => ({ type })),
+      ...more,
+    },
+  },
+});
+Object.assign(githubCases, {
+  "protected version tags": [tagRules(["refs/tags/v*"]), "version-tags", "ok"],
+  "every tag protected": [tagRules(["~ALL"]), "version-tags", "ok"],
+  "other tags protected": [
+    tagRules(["refs/tags/beta*"]),
+    "version-tags",
+    "missing",
+  ],
+  "version tags people can delete": [
+    tagRules(["refs/tags/v*"], ["update"]),
+    "version-tags",
+    "missing",
+  ],
+  "version tags an admin can move": [
+    tagRules(["~ALL"], undefined, { bypass_actors: [admins] }),
+    "version-tags",
+    "missing",
+  ],
+  "tags GitHub already locks": [
+    {
+      "releases?per_page=100": {
+        body: [{ tag_name: "v1.2.0", immutable: true }],
+      },
+    },
+    "version-tags",
+    "notNeeded",
+  ],
+  "tag rules with an unknown bypass": [
+    tagRules(["~ALL"], undefined, { current_user_can_bypass: undefined }),
+    "version-tags",
+    "unknown",
+  ],
+  "tag rules it can't see": [
+    { ...tagRules(["~ALL"]), "rulesets/2": refused },
+    "version-tags",
+    "unknown",
+  ],
+  "releases it can't see": [
+    { "releases?per_page=100": refused },
+    "version-tags",
+    "unknown",
+  ],
+});
+
 for (const [name, [github, id, expected]] of Object.entries(githubCases)) {
   test(`finds ${name}`, async () => {
     assert.equal((await statuses({ github }))[id].status, expected);
@@ -488,7 +558,7 @@ test("sums up a private repo in one line", async () => {
 
 test("says why GitHub couldn't be checked", async () => {
   const text = await report({ "": refused });
-  assert.match(text, /## Couldn't check: 6/);
+  assert.match(text, /## Couldn't check: 7/);
   assert.match(text, /\*\*: You can't see this\.$/m);
 });
 
@@ -510,7 +580,11 @@ function run(folder, ...options) {
 test("fails when it couldn't check GitHub", (t) => {
   const { status, stdout } = run(makeRepo(t, {}));
   assert.equal(status, 1);
-  assert.match(stdout, /## Couldn't check: 6/);
+  assert.match(stdout, /## Couldn't check: 7/);
+});
+
+test("leaves an organization's own rules out", async () => {
+  assert.equal("license" in (await statuses()), false);
 });
 
 test("rejects a rule it doesn't know", (t) => {
