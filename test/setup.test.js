@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -58,9 +64,9 @@ async function setUp(folder, answers, { version = "0.0.0", ...changes } = {}) {
 
 test("makes an app that passes Pebble's own checks", async (t) => {
   const folder = join(enterFolder(t), "nest");
-  assert.equal((await setUp("nest", ["n"])).status, 0);
+  assert.equal((await setUp("nest", ["", "n"])).status, 0);
   assert.throws(() => readFileSync(join(folder, "package.json")));
-  assert.equal((await setUp(undefined, ["nest", "y"])).status, 0);
+  assert.equal((await setUp(undefined, ["nest", "", "y"])).status, 0);
 
   const git = (...options) => execFileSync("git", ["-C", folder, ...options]);
   const who = ["-c", "user.name=Robin", "-c", "user.email=robin@example.com"];
@@ -88,7 +94,7 @@ test("fills in every blank", () => {
 
 test("is safe to run again", async (t) => {
   const parent = enterFolder(t);
-  await setUp("nest", ["y"]);
+  await setUp("nest", ["", "y"]);
   assert.match((await setUp("nest", [])).output, /Nothing changed/);
 
   const at = (path) => join(parent, "nest", path);
@@ -115,6 +121,39 @@ test("is safe to run again", async (t) => {
   assert.equal(readFileSync(at("src/App.tsx"), "utf8"), "mine");
 });
 
+test("asks who the code owner is", async (t) => {
+  enterFolder(t);
+  const readOwners = () => readFileSync("nest/.github/CODEOWNERS", "utf8");
+  const bot = async (path) =>
+    path === "user" ? { body: { login: "nest-bot" } } : signedIn(path);
+  const tools = { github: bot };
+
+  assert.equal((await setUp("nest", ["robin wren", "y"], tools)).status, 1);
+  assert.throws(readOwners);
+
+  const made = await setUp("nest", ["@robin", "y"], tools);
+  assert.match(made.questions[0], /approve changes.+\[nest-bot\]/);
+  assert.match(made.output, /with @robin as the code owner/);
+  assert.equal(readOwners(), "* @robin\n");
+
+  const again = await setUp("nest", [], tools);
+  assert.doesNotMatch(again.questions.join("\n"), /approve changes/);
+  assert.equal(readOwners(), "* @robin\n");
+
+  renameSync("nest/.github/CODEOWNERS", "nest/CODEOWNERS");
+  const moved = await setUp("nest", [], tools);
+  assert.doesNotMatch(moved.questions.join("\n"), /approve|CODEOWNERS/);
+  assert.throws(readOwners);
+
+  rmSync("nest/CODEOWNERS");
+  await setUp("nest", ["birds/robins", "y"], tools);
+  assert.equal(readOwners(), "* @birds/robins\n");
+
+  rmSync("nest/.github/CODEOWNERS");
+  await setUp("nest", ["", "y"], tools);
+  assert.equal(readOwners(), "* @nest-bot\n");
+});
+
 test("stops before it writes when something's wrong", async (t) => {
   enterFolder(t);
   mkdirSync("full");
@@ -122,7 +161,7 @@ test("stops before it writes when something's wrong", async (t) => {
   const signedOut = { github: async () => ({ reason: "Sign in" }) };
   assert.equal((await setUp("full", ["y"])).status, 1);
   assert.equal((await setUp("../nest", ["y"])).status, 1);
-  assert.equal((await setUp("nest", ["y"], signedOut)).status, 1);
+  assert.equal((await setUp("nest", ["", "y"], signedOut)).status, 1);
   assert.throws(() => readFileSync("nest/package.json"));
 });
 
@@ -133,7 +172,7 @@ test("pins a release by its tag", async (t) => {
     asked.push(path);
     return signedIn(path);
   };
-  await setUp("nest", ["y"], { github, version: "1.2.3" });
+  await setUp("nest", ["", "y"], { github, version: "1.2.3" });
   assert.equal(asked.at(-1), "repos/mostlybirds/pebble/commits/v1.2.3");
   const workflow = readFileSync("nest/.github/workflows/pebble.yml", "utf8");
   assert.match(workflow, new RegExp(`@${sha} # v1\\.2\\.3\n`));
@@ -226,7 +265,7 @@ test("puts an app on GitHub and turns on every setting", async (t) => {
   const folder = enterFolder(t);
   const { github, sent, rulesets } = fakeGitHub();
   const calls = [];
-  const answers = ["y", "y", "", "oops", "public", ...Array(12).fill("y")];
+  const answers = ["", "y", "y", "", "oops", "public", ...Array(12).fill("y")];
   const run = fakeRun(folder, calls);
   const { status, output } = await setUp("nest", answers, { github, run });
 
@@ -273,7 +312,7 @@ test("puts an app on GitHub and turns on every setting", async (t) => {
 test("adds the extras to an app that's already live", async (t) => {
   enterFolder(t);
   const { github, sent } = fakeGitHub({ has_pages: true });
-  await setUp("nest", ["y"]);
+  await setUp("nest", ["", "y"]);
   const origin = ["remote", "add", "origin", "https://github.com/robin/nest"];
   execFileSync("git", origin, { cwd: "nest" });
   const tools = { github, run: () => {} };
@@ -327,7 +366,7 @@ test("explains it when a plan doesn't include Pages", async (t) => {
   const refuse = async (path, change) =>
     path.endsWith("/pages") ? { reason: freePlan } : github(path, change);
   const run = fakeRun(folder, []);
-  const answers = ["y", "y", "", "private", "y", "y"];
+  const answers = ["", "y", "y", "", "private", "y", "y"];
   const tools = { github: refuse, run };
   const { status, output } = await setUp("nest", answers, tools);
   assert.equal(status, 0, output);
@@ -338,7 +377,7 @@ test("explains it when a plan doesn't include Pages", async (t) => {
 test("changes nothing on GitHub without a yes", async (t) => {
   enterFolder(t);
   const { github, sent } = fakeGitHub();
-  const answers = ["y", "y", "", "public", "y", "n"];
+  const answers = ["", "y", "y", "", "public", "y", "n"];
   assert.equal((await setUp("nest", answers, { github })).status, 0);
   assert.deepEqual(sent, []);
 

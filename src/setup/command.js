@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
+import { ownersFiles } from "../check/owners.js";
 import { findRepo, git } from "../git.js";
 import { callGitHub } from "../github.js";
 import { settingsFile } from "../rules/rules.js";
@@ -10,6 +11,7 @@ import { publish, runProgram } from "./publish.js";
 import { updateFiles, writeAll } from "./write.js";
 
 const usableName = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const userOrTeam = /^[\w-]+(?:\/[\w.-]+)?$/;
 
 // Which Pebble commit to pin
 async function readPin(github, version) {
@@ -20,7 +22,18 @@ async function readPin(github, version) {
   return body && (isReleased ? `${body.sha} # ${ref}` : body.sha);
 }
 
-async function readValues(name, { github, version }) {
+async function askOwner(prompt, login) {
+  const answer = await prompt.ask(
+    `Who should approve changes? Use a GitHub username, or a team like my-org/my-team, with write access to the repo: [${login}]`,
+  );
+  const owner = answer.replace(/^@/, "") || login;
+  if (owner !== login && !userOrTeam.test(owner)) {
+    throw new Error(`"${answer}" can't be a GitHub user or team.`);
+  }
+  return owner;
+}
+
+async function readValues(name, { github, version, prompt }, hasOwner) {
   const user = await github("user");
   if (!user.body) throw new Error(`${user.reason}.`);
   const pebble = await readPin(github, version);
@@ -29,7 +42,9 @@ async function readValues(name, { github, version }) {
       "GitHub didn't say which version of Pebble to use. Run this again in a few minutes.",
     );
   }
-  return { name, owner: user.body.login, pebble };
+  const { login } = user.body;
+  const owner = hasOwner ? login : await askOwner(prompt, login);
+  return { name, owner, pebble };
 }
 
 function readName(root) {
@@ -42,12 +57,11 @@ function readName(root) {
 
 async function updateRepo(root, tools) {
   const { prompt } = tools;
-  const values = await readValues(readName(root), tools);
-  const changes = await updateFiles(
-    root,
-    { ...readKit(values), ...readReview(root) },
-    prompt,
-  );
+  const hasOwner = ownersFiles.some((path) => existsSync(join(root, path)));
+  const values = await readValues(readName(root), tools, hasOwner);
+  const files = { ...readKit(values), ...readReview(root) };
+  if (hasOwner) delete files[".github/CODEOWNERS"];
+  const changes = await updateFiles(root, files, prompt);
   prompt.say(
     changes
       ? `Files changed: ${changes}. Look them over, then open a PR.`
@@ -78,8 +92,11 @@ async function createApp(folder, tools) {
     );
   }
 
-  const files = readApp(await readValues(name, tools));
-  prompt.say(`\nPebble will make a React and TypeScript app in ${root}:\n`);
+  const values = await readValues(name, tools);
+  const files = readApp(values);
+  prompt.say(
+    `\nPebble will make a React and TypeScript app in ${root}, with @${values.owner} as the code owner:\n`,
+  );
   prompt.say(
     Object.keys(files)
       .map((path) => `  ${path}`)
