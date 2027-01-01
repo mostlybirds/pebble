@@ -48,6 +48,16 @@ Fix what the message says, then run `npx github:mostlybirds/pebble` in the app's
 - **GitHub refused the workflows:** run `gh auth refresh --scopes workflow` first
 - **The folder already has files in it:** pick another name
 
+## Windows says running scripts is disabled
+
+PowerShell blocks the script version of `npx` and `npm`. Nothing is wrong with Pebble or your computer. Add `.cmd` to use the version it allows:
+
+```sh
+npx.cmd github:mostlybirds/pebble
+```
+
+Do the same for `npm`, like `npm.cmd run check`. You don't need to change any security settings.
+
 ## `/pebble` can't read the docs
 
 It gets them from `raw.githubusercontent.com`. In a cloud session, check that the environment's network access allows that address. If your version of Pebble is from before the docs, [update it](updating.md).

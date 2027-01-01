@@ -17,6 +17,8 @@ Pebble isn't on npm yet, so run it from GitHub:
 npx github:mostlybirds/pebble my-app
 ```
 
+If Windows says running scripts is disabled, [use `npx.cmd` instead](problems.md#windows-says-running-scripts-is-disabled).
+
 It asks before every change, in this order:
 
 1. **Who approves changes.** This person or team goes in `.github/CODEOWNERS`.
