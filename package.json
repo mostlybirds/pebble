@@ -28,6 +28,6 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
-    "rumdl": "0.4.3"
+    "rumdl": "0.4.4"
   }
 }
