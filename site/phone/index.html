@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work from a phone | Pebble | Mostly Birds</title>
+<meta name="description" content="How one change goes from an idea to your live app, with a review before anything merges.">
+<meta name="theme-color" content="#2f62b0">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mostlybirds.dev/pebble/phone/">
+<meta property="og:title" content="Work from a phone with Pebble">
+<meta property="og:description" content="How one change goes from an idea to your live app, with a review before anything merges.">
+<meta property="og:image" content="https://mostlybirds.dev/pebble/preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="A blue pebble in a nest, next to the name Pebble">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../style.css">
+<script src="phone.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header><a href="../">Pebble</a></header>
+<main id="main" tabindex="-1">
+
+<section class="inner">
+<h1>Work from a phone</h1>
+<p>Set the app up on a computer once. After that, Claude can work on it in the cloud while your computer is off, if your Claude plan includes Code. Here’s how one change goes:</p>
+<div class="demo">
+<ol id="steps">
+<li><strong>Ask.</strong> In the Claude app, open Code, pick your repo and say what you want.</li>
+<li><strong>Get a PR.</strong> Claude makes the change and opens a pull request, which is a change waiting for your yes.</li>
+<li><strong>Let the checks run.</strong> They test the app and check the rules. Each one that passes puts a pebble in the nest.</li>
+<li><strong>Merge it.</strong> Read the change on GitHub. If it’s right, merge it yourself.</li>
+<li><strong>It’s live.</strong> The new version is online a few minutes later. The feature has left the nest.</li>
+</ol>
+<div class="player">
+<div class="phone" aria-hidden="true">
+<p class="me" data-step="1">Add a button that copies the recipe</p>
+<p class="claude" data-step="2">Done. I opened a PR: <b>Add a copy button</b></p>
+<div class="checks" data-step="3">
+<p>✓ app</p>
+<p>✓ pebble / check</p>
+<svg viewBox="0 0 120 62"><g class="stone"><path d="M17 36C18 28 28 25 39 25C51 26 59 30 58 36C57 42 47 44 37 44C26 44 17 42 17 36Z"/><path class="vein" d="M28 24C32 31 32 38 28 46M36 24C40 31 40 38 36 46"/></g><g class="stone"><path d="M63 35C64 27 74 24 85 25C97 26 104 30 103 36C102 42 92 44 82 44C71 43 62 41 63 35Z"/><path class="vein" d="M91 24C88 31 88 38 92 46"/></g><path class="twigs" d="M8 34C16 50 36 55 60 55S104 50 112 34M15 42C32 47 46 48 60 48S88 47 105 42M6 44 24 51M114 44 96 51M40 47 34 58M80 47 86 58"/></svg>
+</div>
+<p class="merged" data-step="4">Merged by you</p>
+<p class="live" data-step="5">Live: your-name.github.io/my-app</p>
+</div>
+<div id="controls" hidden>
+<button id="back" type="button">Back</button>
+<button id="next" type="button">Next</button>
+</div>
+<p id="now" class="unseen" role="status"></p>
+<p class="small">An example, not a real chat.</p>
+</div>
+</div>
+<p><a href="https://github.com/mostlybirds/pebble/blob/main/docs/phone.md">How to code from a phone</a></p>
+</section>
+
+</main>
+<footer>
+<nav aria-label="Links">
+<a href="https://github.com/mostlybirds/pebble">GitHub</a>
+<a href="https://github.com/mostlybirds/pebble/blob/main/docs/README.md">Docs</a>
+<a href="https://mostlybirds.dev/portfolio/">More projects</a>
+</nav>
+</footer>
+</body>
+</html>
