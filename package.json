@@ -24,6 +24,7 @@
     "test": "node --test",
     "lint": "biome ci --error-on-warnings && rumdl check",
     "render": "node scripts/render.js",
+    "ask": "node scripts/ask.js",
     "fix": "biome check --write && rumdl fmt"
   },
   "devDependencies": {

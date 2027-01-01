@@ -20,6 +20,8 @@ It asks before every change. You can say yes to:
 
 Run it again in the app to finish a step you skipped, or to update the files Pebble copied.
 
+Then ask Claude about it. In the app, type `/pebble` and your question, and it answers from [the docs](docs/README.md).
+
 It can also check a repo you already have, without changing anything:
 
 - `npx github:mostlybirds/pebble check` lists what the repo is missing before Claude can work in it safely
@@ -41,6 +43,8 @@ Run the checks before you push:
 npm test
 npm run lint
 ```
+
+If you changed the docs or the `/pebble` command, commit, push your branch, then run `npm run ask`. It asks Claude every question in `test/questions.json`, and uses your own Claude plan.
 
 PRs need the check called `pebble / check`. Its name never changes, because GitHub would leave every open PR waiting for the old one.
 
