@@ -1,7 +1,6 @@
 {
   "name": "@mostlybirds/pebble",
   "version": "0.0.0",
-  "private": true,
   "description": "A starter kit for people who build features: one command, and your repo is ready to ship",
   "license": "MIT",
   "repository": {
@@ -17,6 +16,9 @@
     "src",
     "template"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": ">=24"
   },

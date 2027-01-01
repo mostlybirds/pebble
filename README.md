@@ -58,6 +58,8 @@ If you changed the docs or the `/pebble` command, commit, push your branch, then
 
 PRs need the check called `pebble / check`. Its name never changes, because GitHub would leave every open PR waiting for the old one.
 
+To publish a new version, see [how to release Pebble](.github/RELEASING.md).
+
 ## Built with AI
 
 I build this with Claude Code as a coding assistant. I make the design decisions, review the changes, and own the result.

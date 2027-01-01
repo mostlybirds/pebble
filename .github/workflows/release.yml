@@ -1,0 +1,82 @@
+# See .github/RELEASING.md
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Part of the version to raise
+        type: choice
+        options: [patch, minor, major]
+        required: true
+      test:
+        description: Make it a test release, like v1.0.0-rc.1
+        type: boolean
+        default: true
+      update:
+        description: What people need to do to update, or that it's nothing
+        type: string
+        required: true
+
+permissions: {}
+
+concurrency: release
+
+jobs:
+  npm:
+    name: npm
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      version: ${{ steps.pick.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Pick the version
+        id: pick
+        env:
+          BUMP: ${{ inputs.bump }}
+          TEST: ${{ inputs.test }}
+        run: |
+          version=$(node scripts/version.js "$BUMP" "$TEST")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Publish to npm
+        env:
+          VERSION: ${{ steps.pick.outputs.version }}
+          TAG: ${{ inputs.test && 'next' || 'latest' }}
+        run: |
+          npm version "$VERSION" --no-git-tag-version
+          npm publish --tag "$TAG"
+
+  github:
+    name: github
+    needs: npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Publish on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.npm.outputs.version }}
+          TEST: ${{ inputs.test }}
+          UPDATE: ${{ inputs.update }}
+        run: |
+          options=(--target "$GITHUB_SHA" --generate-notes --notes "**To update:** $UPDATE")
+          if [ "$TEST" = true ]; then options+=(--prerelease); fi
+          latest=$(gh release list --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // empty')
+          if [ -n "$latest" ]; then options+=(--notes-start-tag "$latest"); fi
+          gh release create "v$VERSION" "${options[@]}"
