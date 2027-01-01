@@ -43,6 +43,9 @@ async function readValues(name, { github, version, prompt }, hasOwner) {
     );
   }
   const { login } = user.body;
+  prompt.say(
+    `You're signed in to GitHub as ${login}, so that account makes every change. To use another one, press Ctrl+C and run gh auth switch, or gh auth login to add it.\n`,
+  );
   const owner = hasOwner ? login : await askOwner(prompt, login);
   return { name, owner, pebble };
 }
@@ -61,13 +64,13 @@ async function updateRepo(root, tools) {
   const values = await readValues(readName(root), tools, hasOwner);
   const files = { ...readKit(values), ...readReview(root) };
   if (hasOwner) delete files[".github/CODEOWNERS"];
-  const changes = await updateFiles(root, files, prompt);
+  const changed = await updateFiles(root, files, prompt);
   prompt.say(
-    changes
-      ? `Files changed: ${changes}. Look them over, then open a PR.`
+    changed.length
+      ? `Files changed: ${changed.length}. Look them over, then open a PR.`
       : "Nothing changed.",
   );
-  await publish(root, values.name, tools);
+  await publish(root, values.name, tools, changed);
 }
 
 async function createApp(folder, tools) {

@@ -133,6 +133,7 @@ test("asks who the code owner is", async (t) => {
 
   const made = await setUp("nest", ["@robin", "y"], tools);
   assert.match(made.questions[0], /approve changes.+\[nest-bot\]/);
+  assert.match(made.output, /signed in to GitHub as nest-bot/);
   assert.match(made.output, /with @robin as the code owner/);
   assert.equal(readOwners(), "* @robin\n");
 
@@ -273,6 +274,13 @@ test("puts an app on GitHub and turns on every setting", async (t) => {
   assert.match(output, /Type public or private/);
   assert.match(output, /robin, mostlybirds-bot\. GitHub won't let you/);
   assert.match(output, /robin\/nest\/settings\/secrets\/actions\/new/);
+  const extras =
+    ".github/workflows/app.yml .github/workflows/claude-review.yml";
+  assert.ok(
+    output.includes(`git switch -c update/pebble\n  git add ${extras}\n`),
+  );
+  assert.match(output, /git push -u origin HEAD\n {2}gh pr create --web/);
+  assert.doesNotMatch(output, /That's everything/);
   assert.deepEqual(calls, [
     "git add --all",
     "git commit --quiet -m Start with Pebble",
@@ -322,7 +330,25 @@ test("adds the extras to an app that's already live", async (t) => {
   assert.match(output, /^\+.*mostlybirds\/chickadee/m);
   assert.match(output, /app\.yml -f start-new-history=true/);
   assert.deepEqual(sent, []);
+  execFileSync("git", ["switch", "-qc", "add/more"], { cwd: "nest" });
   const again = await setUp("nest", none, tools);
+  assert.match(again.output, /That's everything/);
+  assert.doesNotMatch(again.output, /gh pr create/);
+
+  const git = (...options) => execFileSync("git", options, { cwd: "nest" });
+  const who = ["-c", "user.name=Robin", "-c", "user.email=r@example.com"];
+  writeFileSync("nest/CLAUDE.md", "mine");
+  rmSync("nest/.github/workflows/claude-review.yml");
+  git("add", "--all");
+  git(...who, "commit", "--quiet", "-m", "Birds");
+  git("branch", "update/pebble");
+  git("branch", "-M", "main");
+  const both = await setUp("nest", ["y", ...Array(7).fill("n"), "y"], tools);
+  assert.match(both.output, /git switch -c update\/pebble-2\n/);
+  assert.match(
+    both.output,
+    /git add CLAUDE\.md \.github\/workflows\/claude-review\.yml\n/,
+  );
   assert.match(again.output, /Nothing changed/);
   assert.match(again.output, /app\.yml -f start-new-history=true/);
   assert.match(again.output, /settings\/secrets\/actions\/new/);

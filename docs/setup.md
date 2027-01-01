@@ -5,7 +5,7 @@ You need a computer for this part. After that, [a phone is enough](phone.md).
 ## Before you start
 
 1. Install [Node.js](https://nodejs.org/) 24.15 or newer, and [Git](https://git-scm.com/).
-2. Install the [GitHub CLI](https://cli.github.com), then sign in with `gh auth login`.
+2. Install the [GitHub CLI](https://cli.github.com), then sign in with `gh auth login`. Pebble uses the account you're signed in to. With more than one, `gh auth switch` changes it.
 
 Pebble is free. So is everything it turns on, except Claude review.
 

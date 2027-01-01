@@ -41,7 +41,7 @@ function showDiff(path, before, after) {
 }
 
 export async function updateFiles(root, files, { say, confirm }) {
-  let changes = 0;
+  const changed = [];
   for (const [path, text] of Object.entries(files)) {
     const file = join(root, path);
     if (!existsSync(file)) {
@@ -54,7 +54,7 @@ export async function updateFiles(root, files, { say, confirm }) {
       if (!(await confirm(question))) continue;
     }
     write(root, path, text);
-    changes += 1;
+    changed.push(path);
   }
-  return changes;
+  return changed;
 }
