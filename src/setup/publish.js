@@ -126,7 +126,7 @@ async function offerPages(repo, wantsPages, { github, prompt }) {
   }
 }
 
-export async function publish(root, name, tools) {
+export async function publish(root, name, tools, changed = []) {
   const { prompt } = tools;
   // So gh finds this repo
   process.chdir(root);
@@ -143,6 +143,10 @@ export async function publish(root, name, tools) {
   await offerPages(repo, created.wantsPages, tools);
   await offerWebsite(tools, repo);
   await offerSettings(root, repo, tools);
-  await offerExtras(root, repo, tools);
-  prompt.say("\nThat's everything. Change something, open a PR and merge it.");
+  const needsPr = await offerExtras(root, repo, changed, tools);
+  prompt.say(
+    needsPr
+      ? "\nPebble is finished. The steps above are the only ones left."
+      : "\nThat's everything. Change something, open a PR and merge it.",
+  );
 }

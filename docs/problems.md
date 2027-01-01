@@ -29,7 +29,7 @@ It may be waiting for an approval. GitHub won't let you approve your own PR, so 
 
 ## The metrics page isn't there
 
-Merge the PR that adds it. That run fails, because there's no history yet. Then run this in the app's folder, and wait 10 minutes after it finishes before you merge anything else:
+Merge the PR that adds it, and wait for its run on `main`. A red X is normal this time, because there's no history yet. Then run this in the app's folder, and when that run ends, wait 10 minutes before you merge anything else:
 
 ```sh
 gh workflow run app.yml -f start-new-history=true
