@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="96" height="96">
+  <title>A blue pebble in a nest, on a butter wrapper</title>
+  <path d="M0 0H120V120H0Z" fill="#fff0b8" />
+  <g transform="translate(10.8 8) scale(.82)">
+  <path d="M35 58C30 40 42 20 61 18C80 16 92 32 89 50C87 64 78 70 60 70C46 70 38 68 35 58Z" fill="#2f62b0" />
+  <path d="M46 42C47 34 53 28 61 27" fill="none" stroke="#fff0b8" stroke-width="5" stroke-linecap="round" />
+  <path d="M16 56C20 76 38 84 60 84S100 76 104 56" fill="none" stroke="#fff0b8" stroke-width="19" stroke-linecap="round" />
+  <path d="M16 56C20 76 38 84 60 84S100 76 104 56M27 58C36 70 47 74 60 74S84 70 93 58M10 66 30 76M110 66 90 76" fill="none" stroke="#2f62b0" stroke-width="5" stroke-linecap="round" />
+  </g>
+  <path d="M0 90H120V120H0Z" fill="#2f62b0" />
+  <path d="M12 90v7M24 90v13M36 90v7M48 90v13M60 90v7M72 90v13M84 90v7M96 90v13M108 90v7" stroke="#fff0b8" stroke-width="3" />
+</svg>

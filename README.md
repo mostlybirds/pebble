@@ -1,16 +1,22 @@
 # Pebble
 
-[![CI](https://img.shields.io/github/actions/workflow/status/mostlybirds/pebble/ci.yml?branch=main&event=push&label=CI&labelColor=434f5e)](https://github.com/mostlybirds/pebble/actions/workflows/ci.yml)
+![A blue pebble in a nest, on a butter wrapper](site/icon.svg)
 
-A starter kit for people who build features: one command, and your repo is ready to ship. Every nest starts with a pebble.
-
-**It isn't on npm yet.** Until then, sign in to the [GitHub CLI](https://cli.github.com) and run it from here:
+A free starter kit for people who build features: one command, and your repo is ready to ship. Every nest starts with a pebble.
 
 ```sh
 npx github:mostlybirds/pebble my-app
 ```
 
-It asks before every change. You can say yes to:
+Pebble isn't on npm yet, so this runs it from GitHub. Install [Node.js, Git and the GitHub CLI](docs/setup.md#before-you-start) first.
+
+**See it:** [mostlybirds.dev/pebble](https://mostlybirds.dev/pebble/)
+
+[![CI](https://img.shields.io/github/actions/workflow/status/mostlybirds/pebble/ci.yml?branch=main&event=push&label=CI&labelColor=434f5e)](https://github.com/mostlybirds/pebble/actions/workflows/ci.yml)
+
+## What you get
+
+Pebble asks before every change. You can say yes to:
 
 - A React and TypeScript app with linting, tests and rules for Claude
 - A GitHub repo that puts the app online each time a PR merges
@@ -27,6 +33,10 @@ It can also check a repo you already have, without changing anything:
 - `npx github:mostlybirds/pebble check` lists what the repo is missing before Claude can work in it safely
 - [A check that keeps comments short](docs/comments.md)
 - [One set of rules for every repo you own](docs/org.md)
+
+## Ask for something
+
+[Requests are welcome](https://github.com/mostlybirds/pebble/issues/new/choose). Pull requests aren't, because one person looks after this.
 
 ## Work on Pebble
 
