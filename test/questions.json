@@ -1,0 +1,82 @@
+[
+  {
+    "question": "What do I need to install first?",
+    "page": "setup.md",
+    "answer": "Node"
+  },
+  {
+    "question": "Does this cost anything?",
+    "page": "setup.md",
+    "answer": "free"
+  },
+  {
+    "question": "Can I use Pebble in a repo I already have?",
+    "page": "setup.md",
+    "answer": "pebble check"
+  },
+  {
+    "question": "How do I undo a change that's already live?",
+    "page": "everyday.md",
+    "answer": "revert"
+  },
+  {
+    "question": "How do I stop it checking branch names?",
+    "page": "everyday.md",
+    "answer": "pebble\\.json"
+  },
+  {
+    "question": "How do I get the newest version of CLAUDE.md?",
+    "page": "updating.md",
+    "answer": "npx github:mostlybirds/pebble"
+  },
+  {
+    "question": "Will an update overwrite my edits?",
+    "page": "updating.md",
+    "answer": "ask"
+  },
+  {
+    "question": "How do I use app.example.com for my app?",
+    "page": "domain.md",
+    "answer": "CNAME"
+  },
+  {
+    "question": "Which IP addresses does example.com need?",
+    "page": "domain.md",
+    "answer": "185\\.199\\.108\\.153"
+  },
+  {
+    "question": "Can I ship a change from my phone?",
+    "page": "phone.md",
+    "answer": "Code"
+  },
+  {
+    "question": "Can I set up a new app from my phone?",
+    "page": "phone.md",
+    "answer": "computer"
+  },
+  {
+    "question": "My PR is green but it won't merge. Why?",
+    "page": "problems.md",
+    "answer": "approv"
+  },
+  {
+    "question": "Why is /metrics missing?",
+    "page": "problems.md",
+    "answer": "start-new-history"
+  },
+  {
+    "question": "How long can a YAML comment be?",
+    "page": "comments.md",
+    "answer": "five"
+  },
+  {
+    "question": "How do I check every repo my organization owns?",
+    "page": "org.md",
+    "answer": "pebble-org\\.json"
+  },
+  { "question": "How do I add a Postgres database?" },
+  { "question": "How do I deploy to Vercel instead of GitHub Pages?" },
+  { "question": "Is there a Vue template?" },
+  { "question": "How do I add sign-in with Google?" },
+  { "question": "Does Pebble work with GitLab?" }
+]
