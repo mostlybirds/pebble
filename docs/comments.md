@@ -9,20 +9,20 @@ Checkov skips with a reason, zizmor ignores and the version after a pinned actio
 
 ## Turn it on
 
-Add this job to a workflow that runs on PRs, with the full SHA of a [Pebble commit](https://github.com/mostlybirds/pebble/commits/main):
+Add this job to a workflow that runs on PRs, with the version and full commit SHA of a [Pebble release](https://github.com/mostlybirds/pebble/releases):
 
 ```yaml
 jobs:
   comments:
     permissions:
       contents: read
-    uses: mostlybirds/pebble/.github/workflows/comments.yml@<commit>
+    uses: mostlybirds/pebble/.github/workflows/comments.yml@<commit> # <version>
 ```
 
 To run the same check on your computer, you need [Node.js](https://nodejs.org/) 24 or newer:
 
 ```sh
-npx "github:mostlybirds/pebble#<commit>" comments
+npx "@mostlybirds/pebble@<version>" comments
 ```
 
 ## A second shared rule?

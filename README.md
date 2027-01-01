@@ -5,10 +5,10 @@
 A free starter kit for people who build features: one command, and your repo is ready to ship. Every nest starts with a pebble.
 
 ```sh
-npx github:mostlybirds/pebble my-app
+npx "@mostlybirds/pebble" my-app
 ```
 
-Pebble isn't on npm yet, so this runs it from GitHub. Install [Node.js, Git and the GitHub CLI](docs/setup.md#before-you-start) first.
+Install [Node.js, Git and the GitHub CLI](docs/setup.md#before-you-start) first.
 
 **See it:** [mostlybirds.dev/pebble](https://mostlybirds.dev/pebble/)
 
@@ -30,7 +30,7 @@ Then ask Claude about it. In the app, type `/pebble` and your question, and it a
 
 It can also check a repo you already have, without changing anything:
 
-- `npx github:mostlybirds/pebble check` lists what the repo is missing before Claude can work in it safely
+- `npx "@mostlybirds/pebble" check` lists what the repo is missing before Claude can work in it safely
 - [A check that keeps comments short](docs/comments.md)
 - [One set of rules for every repo you own](docs/org.md)
 

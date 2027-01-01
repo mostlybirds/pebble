@@ -25,7 +25,7 @@ Put `pebble-org.json` in a repo, such as your organization's `.github`:
 
 1. As the owner, make a [fine-grained token](https://github.com/settings/personal-access-tokens/new) for all repositories, with read-only Administration and Contents.
 2. Save it as a repo secret called `ORG_READ_TOKEN`.
-3. Add this workflow, with the full SHA of a [Pebble commit](https://github.com/mostlybirds/pebble/commits/main):
+3. Add this workflow, with the version and full commit SHA of a [Pebble release](https://github.com/mostlybirds/pebble/releases):
 
 ```yaml
 name: Organization
@@ -41,7 +41,7 @@ jobs:
   organization:
     permissions:
       contents: read
-    uses: mostlybirds/pebble/.github/workflows/org.yml@<commit>
+    uses: mostlybirds/pebble/.github/workflows/org.yml@<commit> # <version>
     secrets:
       token: ${{ secrets.ORG_READ_TOKEN }}
 ```
@@ -53,5 +53,5 @@ The log hides private repos' names. If the token can't see who else can bypass a
 Sign in to the [GitHub CLI](https://cli.github.com) as an admin, then run this next to `pebble-org.json`. It lists every change and asks before making them:
 
 ```sh
-npx github:mostlybirds/pebble org --fix
+npx "@mostlybirds/pebble" org --fix
 ```

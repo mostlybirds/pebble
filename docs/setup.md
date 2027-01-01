@@ -11,10 +11,10 @@ Pebble is free. So is everything it turns on, except Claude review.
 
 ## Make the app
 
-Pebble isn't on npm yet, so run it from GitHub:
+Keep the quotes, because PowerShell needs them:
 
 ```sh
-npx github:mostlybirds/pebble my-app
+npx "@mostlybirds/pebble" my-app
 ```
 
 If Windows says running scripts is disabled, [use `npx.cmd` instead](problems.md#windows-says-running-scripts-is-disabled).
@@ -28,7 +28,7 @@ It asks before every change, in this order:
 5. **GitHub settings.** Each one protects your main branch or your secrets, and Pebble says why it matters.
 6. **Extras.** You can add a metrics page and Claude review.
 
-If you say no or something fails, run `npx github:mostlybirds/pebble` in the app's folder to finish. It only asks about what's left.
+If you say no or something fails, run `npx "@mostlybirds/pebble"` in the app's folder to finish. It only asks about what's left.
 
 ## Public or private?
 
@@ -44,5 +44,5 @@ Anyone can read a public repo. On GitHub's free plan, a private one can't have a
 Pebble only sets up new apps. In a repo you already have, this lists what's missing and changes nothing:
 
 ```sh
-npx github:mostlybirds/pebble check
+npx "@mostlybirds/pebble" check
 ```

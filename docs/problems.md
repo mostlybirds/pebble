@@ -43,7 +43,7 @@ It needs a repo secret called `ANTHROPIC_API_KEY`. It also skips drafts, PRs fro
 
 ## Setup stopped partway
 
-Fix what the message says, then run `npx github:mostlybirds/pebble` in the app's folder. It picks up where it stopped.
+Fix what the message says, then run `npx "@mostlybirds/pebble"` in the app's folder. It picks up where it stopped.
 
 - **GitHub refused the workflows:** run `gh auth refresh --scopes workflow` first
 - **The folder already has files in it:** pick another name
@@ -53,7 +53,7 @@ Fix what the message says, then run `npx github:mostlybirds/pebble` in the app's
 PowerShell blocks the script version of `npx` and `npm`. Nothing is wrong with Pebble or your computer. Add `.cmd` to use the version it allows:
 
 ```sh
-npx.cmd github:mostlybirds/pebble
+npx.cmd "@mostlybirds/pebble"
 ```
 
 Do the same for `npm`, like `npm.cmd run check`. You don't need to change any security settings.

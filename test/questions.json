@@ -12,7 +12,7 @@
   {
     "question": "Can I use Pebble in a repo I already have?",
     "page": "setup.md",
-    "answer": "pebble check"
+    "answer": "pebble\"? check"
   },
   {
     "question": "How do I undo a change that's already live?",
@@ -27,7 +27,7 @@
   {
     "question": "How do I get the newest version of CLAUDE.md?",
     "page": "updating.md",
-    "answer": "npx github:mostlybirds/pebble"
+    "answer": "npx \"@mostlybirds/pebble@latest\""
   },
   {
     "question": "Will an update overwrite my edits?",
