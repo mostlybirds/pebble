@@ -65,6 +65,11 @@
     "answer": "start-new-history"
   },
   {
+    "question": "Windows says npx.ps1 can't be loaded because running scripts is disabled. What do I do?",
+    "page": "problems.md",
+    "answer": "npx\\.cmd"
+  },
+  {
     "question": "How long can a YAML comment be?",
     "page": "comments.md",
     "answer": "five"
